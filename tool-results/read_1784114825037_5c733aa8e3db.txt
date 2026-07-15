@@ -1,0 +1,841 @@
+     1→'use client'
+     2→
+     3→import { useState, useRef, useEffect } from 'react'
+     4→import { Button } from '@/components/ui/button'
+     5→import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+     6→import { Input } from '@/components/ui/input'
+     7→import { Badge } from '@/components/ui/badge'
+     8→import { Progress } from '@/components/ui/progress'
+     9→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+    10→import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+    11→import { ScrollArea } from '@/components/ui/scroll-area'
+    12→import { Separator } from '@/components/ui/separator'
+    13→import {
+    14→  BookOpen,
+    15→  Brain,
+    16→  MessageCircle,
+    17→  Play,
+    18→  Star,
+    19→  Clock,
+    20→  Users,
+    21→  ChevronRight,
+    22→  Sparkles,
+    23→  GraduationCap,
+    24→  Target,
+    25→  Trophy,
+    26→  Send,
+    27→  Bot,
+    28→  User,
+    29→  Zap,
+    30→  Heart,
+    31→  Lightbulb,
+    32→  Rocket,
+    33→  Globe,
+    34→  Code,
+    35→  Palette,
+    36→  TrendingUp,
+    37→  CheckCircle2,
+    38→  ArrowRight,
+    39→  Menu,
+    40→  X,
+    41→  Search,
+    42→  Filter,
+    43→  Laptop,
+    44→  FileText,
+    45→  Headphones,
+    46→  Video
+    47→} from 'lucide-react'
+    48→
+    49→// Course data with sample content
+    50→const courses = [
+    51→  {
+    52→    id: '1',
+    53→    title: 'Introduction to Artificial Intelligence',
+    54→    description: 'Learn the fundamentals of AI, machine learning, and neural networks. Build your first AI model from scratch.',
+    55→    category: 'programming',
+    56→    level: 'beginner',
+    57→    duration: 12,
+    58→    instructor: 'Dr. Sarah Chen',
+    59→    rating: 4.9,
+    60→    studentsCount: 15420,
+    61→    price: 0,
+    62→    thumbnail: '🤖',
+    63→    lessons: 24,
+    64→    isPublished: true,
+    65→    tags: ['AI', 'Machine Learning', 'Python']
+    66→  },
+    67→  {
+    68→    id: '2',
+    69→    title: 'Web Development Masterclass',
+    70→    description: 'Master modern web development with React, Next.js, and TypeScript. Build production-ready applications.',
+    71→    category: 'programming',
+    72→    level: 'intermediate',
+    73→    duration: 20,
+    74→    instructor: 'Alex Rivera',
+    75→    rating: 4.8,
+    76→    studentsCount: 23100,
+    77→    price: 49.99,
+    78→    thumbnail: '💻',
+    79→    lessons: 42,
+    80→    isPublished: true,
+    81→    tags: ['React', 'Next.js', 'TypeScript']
+    82→  },
+    83→  {
+    84→    id: '3',
+    85→    title: 'UI/UX Design Fundamentals',
+    86→    description: 'Create beautiful user interfaces and seamless user experiences. Learn design thinking and prototyping.',
+    87→    category: 'design',
+    88→    level: 'beginner',
+    89→    duration: 8,
+    90→    instructor: 'Emma Wilson',
+    91→    rating: 4.7,
+    92→    studentsCount: 12890,
+    93→    price: 0,
+    94→    thumbnail: '🎨',
+    95→    lessons: 16,
+    96→    isPublished: true,
+    97→    tags: ['UI/UX', 'Figma', 'Design Thinking']
+    98→  },
+    99→  {
+   100→    id: '4',
+   101→    title: 'Data Science with Python',
+   102→    description: 'Analyze data, create visualizations, and build predictive models using Python and popular libraries.',
+   103→    category: 'science',
+   104→    level: 'intermediate',
+   105→    duration: 16,
+   106→    instructor: 'Prof. James Liu',
+   107→    rating: 4.9,
+   108→    studentsCount: 18750,
+   109→    price: 79.99,
+   110→    thumbnail: '📊',
+   111→    lessons: 32,
+   112→    isPublished: true,
+   113→    tags: ['Python', 'Data Analysis', 'Pandas']
+   114→  },
+   115→  {
+   116→    id: '5',
+   117→    title: 'Business Strategy & Leadership',
+   118→    description: 'Develop strategic thinking skills and learn to lead teams effectively in modern organizations.',
+   119→    category: 'business',
+   120→    level: 'advanced',
+   121→    duration: 10,
+   122→    instructor: 'Michael Brown',
+   123→    rating: 4.6,
+   124→    studentsCount: 8920,
+   125→    price: 99.99,
+   126→    thumbnail: '💼',
+   127→    lessons: 20,
+   128→    isPublished: true,
+   129→    tags: ['Leadership', 'Strategy', 'Management']
+   130→  },
+   131→  {
+   132→    id: '6',
+   133→    title: 'Spanish for Beginners',
+   134→    description: 'Start your Spanish learning journey with interactive lessons and real-world conversations.',
+   135→    category: 'language',
+   136→    level: 'beginner',
+   137→    duration: 15,
+   138→    instructor: 'Maria Garcia',
+   139→    rating: 4.8,
+   140→    studentsCount: 31200,
+   141→    thumbnail: '🌍',
+   142→    lessons: 30,
+   143→    isPublished: true,
+   144→    price: 0,
+   145→    tags: ['Spanish', 'Language', 'Conversation']
+   146→  }
+   147→]
+   148→
+   149→const categories = [
+   150→  { name: 'Programming', icon: Code, count: 42, color: 'bg-violet-500' },
+   151→  { name: 'Design', icon: Palette, count: 28, color: 'bg-pink-500' },
+   152→  { name: 'Business', icon: TrendingUp, count: 35, color: 'bg-orange-500' },
+   153→  { name: 'Science', icon: Lightbulb, count: 24, color: 'bg-emerald-500' },
+   154→  { name: 'Language', icon: Globe, count: 18, color: 'bg-blue-500' },
+   155→]
+   156→
+   157→const features = [
+   158→  {
+   159→    icon: Brain,
+   160→    title: 'AI-Powered Learning',
+   161→    description: 'Personalized learning paths adapted to your pace and style'
+   162→  },
+   163→  {
+   164→    icon: MessageCircle,
+   165→    title: '24/7 AI Tutor',
+   166→    description: 'Get instant answers to your questions anytime, anywhere'
+   167→  },
+   168→  {
+   169→    icon: Target,
+   170→    title: 'Smart Assessments',
+   171→    description: 'Adaptive quizzes that adjust to your knowledge level'
+   172→  },
+   173→  {
+   174→    icon: Trophy,
+   175→    title: 'Track Progress',
+   176→    description: 'Visualize your achievements and stay motivated'
+   177→  }
+   178→]
+   179→
+   180→interface Message {
+   181→  id: string
+   182→  role: 'user' | 'assistant'
+   183→  content: string
+   184→  timestamp: Date
+   185→}
+   186→
+   187→export default function Home() {
+   188→  const [messages, setMessages] = useState<Message[]>([
+   189→    {
+   190→      id: '1',
+   191→      role: 'assistant',
+   192→      content: "Hello! I'm your AI tutor 🎓 I'm here to help you learn anything you want. Ask me questions about any topic, and I'll explain it in a way that's easy to understand. What would you like to learn today?",
+   193→      timestamp: new Date()
+   194→    }
+   195→  ])
+   196→  const [inputValue, setInputValue] = useState('')
+   197→  const [isLoading, setIsLoading] = useState(false)
+   198→  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+   199→  const [isChatOpen, setIsChatOpen] = useState(false)
+   200→  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+   201→  const messagesEndRef = useRef<HTMLDivElement>(null)
+   202→  const inputRef = useRef<HTMLInputElement>(null)
+   203→
+   204→  const scrollToBottom = () => {
+   205→    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+   206→  }
+   207→
+   208→  useEffect(() => {
+   209→    scrollToBottom()
+   210→  }, [messages])
+   211→
+   212→  const handleSendMessage = async () => {
+   213→    if (!inputValue.trim() || isLoading) return
+   214→
+   215→    const userMessage: Message = {
+   216→      id: Date.now().toString(),
+   217→      role: 'user',
+   218→      content: inputValue,
+   219→      timestamp: new Date()
+   220→    }
+   221→
+   222→    setMessages(prev => [...prev, userMessage])
+   223→    setInputValue('')
+   224→    setIsLoading(true)
+   225→
+   226→    try {
+   227→      const response = await fetch('/api/chat', {
+   228→        method: 'POST',
+   229→        headers: { 'Content-Type': 'application/json' },
+   230→        body: JSON.stringify({ message: inputValue, context: 'education' })
+   231→      })
+   232→
+   233→      if (!response.ok) throw new Error('Failed to get response')
+   234→
+   235→      const data = await response.json()
+   236→
+   237→      const assistantMessage: Message = {
+   238→        id: (Date.now() + 1).toString(),
+   239→        role: 'assistant',
+   240→        content: data.reply || 'I apologize, but I couldn\'t process that. Please try again.',
+   241→        timestamp: new Date()
+   242→      }
+   243→
+   244→      setMessages(prev => [...prev, assistantMessage])
+   245→    } catch (error) {
+   246→      console.error('Error sending message:', error)
+   247→      const errorMessage: Message = {
+   248→        id: (Date.now() + 1).toString(),
+   249→        role: 'assistant',
+   250→        content: 'Sorry, I encountered an error. Please try again in a moment.',
+   251→        timestamp: new Date()
+   252→      }
+   253→      setMessages(prev => [...prev, errorMessage])
+   254→    } finally {
+   255→      setIsLoading(false)
+   256→    }
+   257→  }
+   258→
+   259→  const handleKeyPress = (e: React.KeyboardEvent) => {
+   260→    if (e.key === 'Enter') {
+   261→      handleSendMessage()
+   262→    }
+   263→  }
+   264→
+   265→  const filteredCourses = selectedCategory === 'all' 
+   266→    ? courses 
+   267→    : courses.filter(course => course.category === selectedCategory)
+   268→
+   269→  return (
+   270→    <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-50 to-white">
+   271→      {/* Navigation */}
+   272→      <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md">
+   273→        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+   274→          <div className="flex items-center gap-2">
+   275→            <GraduationCap className="h-8 w-8 text-primary" />
+   276→            <span className="text-xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+   277→              LearnAI Academy
+   278→            </span>
+   279→          </div>
+   280→          
+   281→          {/* Desktop Navigation */}
+   282→          <nav className="hidden md:flex items-center gap-6">
+   283→            <a href="#courses" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Courses</a>
+   284→            <a href="#features" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Features</a>
+   285→            <a href="#categories" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Categories</a>
+   286→            <Button 
+   287→              variant="outline" 
+   288→              size="sm"
+   289→              onClick={() => setIsChatOpen(!isChatOpen)}
+   290→              className="gap-2"
+   291→            >
+   292→              <MessageCircle className="h-4 w-4" />
+   293→              AI Tutor
+   294→            </Button>
+   295→          </nav>
+   296→
+   297→          {/* Mobile Menu Button */}
+   298→          <Button
+   299→            variant="ghost"
+   300→            size="icon"
+   301→            className="md:hidden"
+   302→            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+   303→          >
+   304→            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+   305→          </Button>
+   306→        </div>
+   307→
+   308→        {/* Mobile Navigation */}
+   309→        {isMobileMenuOpen && (
+   310→          <div className="md:hidden border-t bg-white p-4 space-y-3">
+   311→            <a href="#courses" className="block text-sm font-medium text-muted-foreground hover:text-primary">Courses</a>
+   312→            <a href="#features" className="block text-sm font-medium text-muted-foreground hover:text-primary">Features</a>
+   313→            <a href="#categories" className="block text-sm font-medium text-muted-foreground hover:text-primary">Categories</a>
+   314→            <Button 
+   315→              variant="outline" 
+   316→              size="sm" 
+   317→              className="w-full gap-2"
+   318→              onClick={() => setIsChatOpen(true)}
+   319→            >
+   320→              <MessageCircle className="h-4 w-4" />
+   321→              AI Tutor
+   322→            </Button>
+   323→          </div>
+   324→        )}
+   325→      </header>
+   326→
+   327→      {/* Hero Section */}
+   328→      <section className="relative overflow-hidden py-20 md:py-32">
+   329→        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-pink-500/5" />
+   330→        <div className="absolute top-20 left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse" />
+   331→        <div className="absolute bottom-20 right-10 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse delay-1000" />
+   332→        
+   333→        <div className="container mx-auto px-4 relative z-10">
+   334→          <div className="max-w-4xl mx-auto text-center space-y-8">
+   335→            <Badge variant="secondary" className="px-4 py-2 text-sm gap-2">
+   336→              <Sparkles className="h-4 w-4" />
+   337→              Powered by Artificial Intelligence
+   338→            </Badge>
+   339→            
+   340→            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
+   341→              Learn Smarter with{' '}
+   342→              <span className="bg-gradient-to-r from-primary via-purple-600 to-pink-600 bg-clip-text text-transparent">
+   343→                AI-Powered Education
+   344→              </span>
+   345→            </h1>
+   346→            
+   347→            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+   348→              Experience personalized learning like never before. Our AI tutor adapts to your style, 
+   349→              answers your questions 24/7, and guides you through courses designed by world-class instructors.
+   350→            </p>
+   351→
+   352→            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+   353→              <Button size="lg" className="gap-2 text-lg px-8 h-14" onClick={() => document.getElementById('courses')?.scrollIntoView({ behavior: 'smooth' })}>
+   354→                <BookOpen className="h-5 w-5" />
+   355→                Explore Courses
+   356→              </Button>
+   357→              <Button size="lg" variant="outline" className="gap-2 text-lg px-8 h-14" onClick={() => setIsChatOpen(true)}>
+   358→                <Bot className="h-5 w-5" />
+   359→                Try AI Tutor
+   360→              </Button>
+   361→            </div>
+   362→
+   363→            <div className="flex flex-wrap justify-center gap-8 pt-8">
+   364→              <div className="flex items-center gap-2 text-muted-foreground">
+   365→                <Users className="h-5 w-5" />
+   366→                <span className="font-semibold text-foreground">100K+</span> Active Learners
+   367→              </div>
+   368→              <div className="flex items-center gap-2 text-muted-foreground">
+   369→                <BookOpen className="h-5 w-5" />
+   370→                <span className="font-semibold text-foreground">500+</span> Courses
+   371→              </div>
+   372→              <div className="flex items-center gap-2 text-muted-foreground">
+   373→                <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+   374→                <span className="font-semibold text-foreground">4.9</span> Average Rating
+   375→              </div>
+   376→            </div>
+   377→          </div>
+   378→        </div>
+   379→      </section>
+   380→
+   381→      {/* Features Section */}
+   382→      <section id="features" className="py-20 bg-white">
+   383→        <div className="container mx-auto px-4">
+   384→          <div className="text-center mb-16">
+   385→            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose LearnAI?</h2>
+   386→            <p className="text-muted-foreground max-w-2xl mx-auto">
+   387→              Our platform combines cutting-edge AI technology with proven teaching methodologies 
+   388→              to deliver an unparalleled learning experience.
+   389→            </p>
+   390→          </div>
+   391→
+   392→          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+   393→            {features.map((feature, index) => (
+   394→              <Card key={index} className="group hover:shadow-lg transition-all duration-300 border-0 bg-gradient-to-br from-slate-50 to-white hover:from-primary/5 hover:to-purple-50">
+   395→                <CardHeader className="pb-4">
+   396→                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+   397→                    <feature.icon className="h-6 w-6 text-primary" />
+   398→                  </div>
+   399→                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+   400→                </CardHeader>
+   401→                <CardContent>
+   402→                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+   403→                </CardContent>
+   404→              </Card>
+   405→            ))}
+   406→          </div>
+   407→        </div>
+   408→      </section>
+   409→
+   410→      {/* Categories Section */}
+   411→      <section id="categories" className="py-20 bg-slate-50">
+   412→        <div className="container mx-auto px-4">
+   413→          <div className="text-center mb-12">
+   414→            <h2 className="text-3xl md:text-4xl font-bold mb-4">Explore Categories</h2>
+   415→            <p className="text-muted-foreground">Find the perfect course for your learning goals</p>
+   416→          </div>
+   417→
+   418→          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+   419→            {categories.map((category, index) => (
+   420→              <button
+   421→                key={index}
+   422→                onClick={() => setSelectedCategory(category.name.toLowerCase())}
+   423→                className={`p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 hover:shadow-md ${
+   424→                  selectedCategory === category.name.toLowerCase()
+   425→                    ? 'border-primary bg-primary/5'
+   426→                    : 'border-transparent bg-white hover:border-primary/30'
+   427→                }`}
+   428→              >
+   429→                <div className={`w-12 h-12 rounded-xl ${category.color} flex items-center justify-center mx-auto mb-3`}>
+   430→                  <category.icon className="h-6 w-6 text-white" />
+   431→                </div>
+   432→                <h3 className="font-semibold text-sm">{category.name}</h3>
+   433→                <p className="text-xs text-muted-foreground mt-1">{category.count} courses</p>
+   434→              </button>
+   435→            ))}
+   436→            <button
+   437→              onClick={() => setSelectedCategory('all')}
+   438→              className={`p-6 rounded-2xl border-2 transition-all duration-300 hover:scale-105 hover:shadow-md ${
+   439→                selectedCategory === 'all'
+   440→                  ? 'border-primary bg-primary/5'
+   441→                  : 'border-transparent bg-white hover:border-primary/30'
+   442→              }`}
+   443→            >
+   444→              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center mx-auto mb-3">
+   445→                <Filter className="h-6 w-6 text-white" />
+   446→              </div>
+   447→              <h3 className="font-semibold text-sm">All Courses</h3>
+   448→              <p className="text-xs text-muted-foreground mt-1">Browse all</p>
+   449→            </button>
+   450→          </div>
+   451→        </div>
+   452→      </section>
+   453→
+   454→      {/* Courses Section */}
+   455→      <section id="courses" className="py-20 bg-white">
+   456→        <div className="container mx-auto px-4">
+   457→          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+   458→            <div>
+   459→              <h2 className="text-3xl md:text-4xl font-bold mb-2">Featured Courses</h2>
+   460→              <p className="text-muted-foreground">
+   461→                {selectedCategory === 'all' 
+   462→                  ? 'Discover our most popular courses across all categories'
+   463→                  : `Showing ${filteredCourses.length} courses in ${selectedCategory}`
+   464→                }
+   465→              </p>
+   466→            </div>
+   467→            <div className="flex items-center gap-2">
+   468→              <Search className="h-4 w-4 text-muted-foreground" />
+   469→              <Input placeholder="Search courses..." className="max-w-xs" />
+   470→            </div>
+   471→          </div>
+   472→
+   473→          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+   474→            {filteredCourses.map((course) => (
+   475→              <Card key={course.id} className="group overflow-hidden hover:shadow-xl transition-all duration-300 border-0 shadow-sm">
+   476→                <div className="relative h-48 bg-gradient-to-br from-primary/10 via-purple-50 to-pink-50 flex items-center justify-center">
+   477→                  <span className="text-6xl group-hover:scale-110 transition-transform duration-300">{course.thumbnail}</span>
+   478→                  <div className="absolute top-4 left-4">
+   479→                    <Badge variant="secondary" className="bg-white/90 backdrop-blur-sm">
+   480→                      {course.level}
+   481→                    </Badge>
+   482→                  </div>
+   483→                  {course.price === 0 && (
+   484→                    <div className="absolute top-4 right-4">
+   485→                      <Badge className="bg-emerald-500 hover:bg-emerald-600">Free</Badge>
+   486→                    </div>
+   487→                  )}
+   488→                  <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-primary via-purple-600 to-pink-600 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+   489→                </div>
+   490→                
+   491→                <CardHeader className="pb-3">
+   492→                  <div className="flex flex-wrap gap-1 mb-2">
+   493→                    {course.tags.map((tag, idx) => (
+   494→                      <Badge key={idx} variant="outline" className="text-xs">{tag}</Badge>
+   495→                    ))}
+   496→                  </div>
+   497→                  <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
+   498→                    {course.title}
+   499→                  </CardTitle>
+   500→                  <CardDescription className="line-clamp-2">{course.description}</CardDescription>
+   501→                </CardHeader>
+   502→                
+   503→                <CardContent className="pb-3">
+   504→                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+   505→                    <div className="flex items-center gap-1">
+   506→                      <Clock className="h-4 w-4" />
+   507→                      {course.duration}h
+   508→                    </div>
+   509→                    <div className="flex items-center gap-1">
+   510→                      <BookOpen className="h-4 w-4" />
+   511→                      {course.lessons} lessons
+   512→                    </div>
+   513→                    <div className="flex items-center gap-1">
+   514→                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+   515→                      {course.rating}
+   516→                    </div>
+   517→                  </div>
+   518→                  
+   519→                  <div className="flex items-center justify-between">
+   520→                    <div className="flex items-center gap-2">
+   521→                      <Avatar className="h-8 w-8">
+   522→                        <AvatarFallback className="text-xs">{course.instructor.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+   523→                      </Avatar>
+   524→                      <span className="text-sm text-muted-foreground">{course.instructor}</span>
+   525→                    </div>
+   526→                    <span className="font-bold text-lg">
+   527→                      {course.price === 0 ? 'Free' : `$${course.price}`}
+   528→                    </span>
+   529→                  </div>
+   530→                </CardContent>
+   531→                
+   532→                <CardFooter className="pt-3 border-t">
+   533→                  <Button className="w-full gap-2 group-hover:bg-primary/90">
+   534→                    <Play className="h-4 w-4" />
+   535→                    Start Learning
+   536→                  </Button>
+   537→                </CardFooter>
+   538→              </Card>
+   539→            ))}
+   540→          </div>
+   541→        </div>
+   542→      </section>
+   543→
+   544→      {/* Stats Section */}
+   545→      <section className="py-20 bg-gradient-to-r from-primary via-purple-600 to-pink-600 text-white">
+   546→        <div className="container mx-auto px-4">
+   547→          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+   548→            <div className="space-y-2">
+   549→              <div className="text-4xl md:text-5xl font-bold">100K+</div>
+   550→              <div className="text-white/80">Active Students</div>
+   551→            </div>
+   552→            <div className="space-y-2">
+   553→              <div className="text-4xl md:text-5xl font-bold">500+</div>
+   554→              <div className="text-white/80">Expert Courses</div>
+   555→            </div>
+   556→            <div className="space-y-2">
+   557→              <div className="text-4xl md:text-5xl font-bold">50+</div>
+   558→              <div className="text-white/80">World Instructors</div>
+   559→            </div>
+   560→            <div className="space-y-2">
+   561→              <div className="text-4xl md:text-5xl font-bold">4.9★</div>
+   562→              <div className="text-white/80">Average Rating</div>
+   563→            </div>
+   564→          </div>
+   565→        </div>
+   566→      </section>
+   567→
+   568→      {/* How It Works */}
+   569→      <section className="py-20 bg-slate-50">
+   570→        <div className="container mx-auto px-4">
+   571→          <div className="text-center mb-16">
+   572→            <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
+   573→            <p className="text-muted-foreground max-w-2xl mx-auto">
+   574→              Start your learning journey in three simple steps
+   575→            </p>
+   576→          </div>
+   577→
+   578→          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+   579→            <div className="text-center space-y-4">
+   580→              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto relative">
+   581→                <Search className="h-8 w-8 text-primary" />
+   582→                <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">1</div>
+   583→              </div>
+   584→              <h3 className="text-xl font-semibold">Find Your Course</h3>
+   585→              <p className="text-muted-foreground">Browse our extensive catalog or use our AI to recommend the perfect course for your goals.</p>
+   586→            </div>
+   587→            
+   588→            <div className="text-center space-y-4">
+   589→              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto relative">
+   590→                <Zap className="h-8 w-8 text-primary" />
+   591→                <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">2</div>
+   592→              </div>
+   593→              <h3 className="text-xl font-semibold">Learn at Your Pace</h3>
+   594→              <p className="text-muted-foreground">Watch video lessons, complete exercises, and get instant feedback from our AI tutor.</p>
+   595→            </div>
+   596→            
+   597→            <div className="text-center space-y-4">
+   598→              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto relative">
+   599→                <Trophy className="h-8 w-8 text-primary" />
+   600→                <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">3</div>
+   601→              </div>
+   602→              <h3 className="text-xl font-semibold">Achieve Mastery</h3>
+   603→              <p className="text-muted-foreground">Earn certificates, track your progress, and showcase your new skills to the world.</p>
+   604→            </div>
+   605→          </div>
+   606→        </div>
+   607→      </section>
+   608→
+   609→      {/* CTA Section */}
+   610→      <section className="py-20 bg-white">
+   611→        <div className="container mx-auto px-4">
+   612→          <Card className="overflow-hidden border-0 shadow-xl bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+   613→            <div className="grid md:grid-cols-2 gap-8 p-8 md:p-12">
+   614→              <div className="space-y-6">
+   615→                <Badge variant="secondary" className="bg-white/10 text-white border-0">
+   616→                  <Rocket className="h-3 w-3 mr-1" />
+   617→                  Start Today
+   618→                </Badge>
+   619→                <h2 className="text-3xl md:text-4xl font-bold">
+   620→                  Ready to Transform Your Learning Experience?
+   621→                </h2>
+   622→                <p className="text-white/80 text-lg">
+   623→                  Join thousands of learners who are already using AI to accelerate their education. 
+   624→                  Get started for free today.
+   625→                </p>
+   626→                <div className="flex flex-col sm:flex-row gap-4">
+   627→                  <Button size="lg" className="bg-white text-slate-900 hover:bg-white/90 gap-2">
+   628→                    Get Started Free
+   629→                    <ArrowRight className="h-4 w-4" />
+   630→                  </Button>
+   631→                  <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 gap-2" onClick={() => setIsChatOpen(true)}>
+   632→                    <MessageCircle className="h-4 w-4" />
+   633→                    Chat with AI
+   634→                  </Button>
+   635→                </div>
+   636→              </div>
+   637→              
+   638→              <div className="hidden md:flex items-center justify-center">
+   639→                <div className="relative">
+   640→                  <div className="w-64 h-64 rounded-full bg-gradient-to-br from-primary/30 to-purple-500/30 animate-pulse" />
+   641→                  <div className="absolute inset-4 rounded-full bg-gradient-to-br from-primary/40 to-pink-500/40 animate-pulse delay-500" />
+   642→                  <div className="absolute inset-8 rounded-full bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center">
+   643→                    <Brain className="h-24 w-24 text-white" />
+   644→                  </div>
+   645→                </div>
+   646→              </div>
+   647→            </div>
+   648→          </Card>
+   649→        </div>
+   650→      </section>
+   651→
+   652→      {/* Footer */}
+   653→      <footer className="mt-auto bg-slate-900 text-white py-12">
+   654→        <div className="container mx-auto px-4">
+   655→          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+   656→            <div className="space-y-4 col-span-2 md:col-span-1">
+   657→              <div className="flex items-center gap-2">
+   658→                <GraduationCap className="h-8 w-8" />
+   659→                <span className="text-xl font-bold">LearnAI Academy</span>
+   660→              </div>
+   661→              <p className="text-slate-400 text-sm">
+   662→                Empowering learners worldwide with AI-powered education.
+   663→              </p>
+   664→            </div>
+   665→            
+   666→            <div className="space-y-4">
+   667→              <h4 className="font-semibold">Platform</h4>
+   668→              <ul className="space-y-2 text-sm text-slate-400">
+   669→                <li><a href="#" className="hover:text-white transition-colors">Browse Courses</a></li>
+   670→                <li><a href="#" className="hover:text-white transition-colors">Learning Paths</a></li>
+   671→                <li><a href="#" className="hover:text-white transition-colors">Certificates</a></li>
+   672→                <li><a href="#" className="hover:text-white transition-colors">For Business</a></li>
+   673→              </ul>
+   674→            </div>
+   675→            
+   676→            <div className="space-y-4">
+   677→              <h4 className="font-semibold">Resources</h4>
+   678→              <ul className="space-y-2 text-sm text-slate-400">
+   679→                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+   680→                <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
+   681→                <li><a href="#" className="hover:text-white transition-colors">Community</a></li>
+   682→                <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
+   683→              </ul>
+   684→            </div>
+   685→            
+   686→            <div className="space-y-4">
+   687→              <h4 className="font-semibold">Company</h4>
+   688→              <ul className="space-y-2 text-sm text-slate-400">
+   689→                <li><a href="#" className="hover:text-white transition-colors">About Us</a></li>
+   690→                <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
+   691→                <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
+   692→                <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+   693→              </ul>
+   694→            </div>
+   695→          </div>
+   696→          
+   697→          <Separator className="bg-slate-800 mb-8" />
+   698→          
+   699→          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+   700→            <p>&copy; 2024 LearnAI Academy. All rights reserved.</p>
+   701→            <p>Made with <Heart className="inline h-4 w-4 text-red-500 fill-red-500" /> and AI</p>
+   702→          </div>
+   703→        </div>
+   704→      </footer>
+   705→
+   706→      {/* AI Chat Widget */}
+   707→      <div className={`fixed inset-y-0 right-0 w-full sm:w-[400px] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${isChatOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+   708→        <div className="flex flex-col h-full">
+   709→          {/* Chat Header */}
+   710→          <div className="p-4 border-b bg-gradient-to-r from-primary to-purple-600 text-white">
+   711→            <div className="flex items-center justify-between">
+   712→              <div className="flex items-center gap-3">
+   713→                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+   714→                  <Bot className="h-6 w-6" />
+   715→                </div>
+   716→                <div>
+   717→                  <h3 className="font-semibold">AI Tutor</h3>
+   718→                  <p className="text-xs text-white/80 flex items-center gap-1">
+   719→                    <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+   720→                    Online & Ready to Help
+   721→                  </p>
+   722→                </div>
+   723→              </div>
+   724→              <Button
+   725→                variant="ghost"
+   726→                size="icon"
+   727→                className="text-white hover:bg-white/20"
+   728→                onClick={() => setIsChatOpen(false)}
+   729→              >
+   730→                <X className="h-5 w-5" />
+   731→              </Button>
+   732→            </div>
+   733→          </div>
+   734→
+   735→          {/* Chat Messages */}
+   736→          <ScrollArea className="flex-1 p-4">
+   737→            <div className="space-y-4">
+   738→              {messages.map((message) => (
+   739→                <div
+   740→                  key={message.id}
+   741→                  className={`flex gap-3 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}
+   742→                >
+   743→                  <Avatar className="h-8 w-8 flex-shrink-0">
+   744→                    <AvatarFallback className={message.role === 'user' ? 'bg-primary text-white' : 'bg-gradient-to-br from-primary to-purple-600 text-white'}>
+   745→                      {message.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+   746→                    </AvatarFallback>
+   747→                  </Avatar>
+   748→                  <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+   749→                    message.role === 'user' 
+   750→                      ? 'bg-primary text-white rounded-tr-none' 
+   751→                      : 'bg-slate-100 text-slate-900 rounded-tl-none'
+   752→                  }`}>
+   753→                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+   754→                    <p className={`text-xs mt-2 ${message.role === 'user' ? 'text-white/70' : 'text-slate-500'}`}>
+   755→                      {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+   756→                    </p>
+   757→                  </div>
+   758→                </div>
+   759→              ))}
+   760→              
+   761→              {isLoading && (
+   762→                <div className="flex gap-3">
+   763→                  <Avatar className="h-8 w-8 flex-shrink-0">
+   764→                    <AvatarFallback className="bg-gradient-to-br from-primary to-purple-600 text-white">
+   765→                      <Bot className="h-4 w-4" />
+   766→                    </AvatarFallback>
+   767→                  </Avatar>
+   768→                  <div className="bg-slate-100 rounded-2xl rounded-tl-none px-4 py-3">
+   769→                    <div className="flex gap-1">
+   770→                      <div className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />
+   771→                      <div className="w-2 h-2 rounded-full bg-slate-400 animate-bounce delay-100" />
+   772→                      <div className="w-2 h-2 rounded-full bg-slate-400 animate-bounce delay-200" />
+   773→                    </div>
+   774→                  </div>
+   775→                </div>
+   776→              )}
+   777→              
+   778→              <div ref={messagesEndRef} />
+   779→            </div>
+   780→          </ScrollArea>
+   781→
+   782→          {/* Quick Actions */}
+   783→          <div className="px-4 py-2 border-t bg-slate-50">
+   784→            <div className="flex gap-2 overflow-x-auto pb-2">
+   785→              {['Explain a concept', 'Quiz me', 'Suggest a course'].map((suggestion) => (
+   786→                <Button
+   787→                  key={suggestion}
+   788→                  variant="secondary"
+   789→                  size="sm"
+   790→                  className="whitespace-nowrap text-xs"
+   791→                  onClick={() => setInputValue(suggestion)}
+   792→                >
+   793→                  {suggestion}
+   794→                </Button>
+   795→              ))}
+   796→            </div>
+   797→          </div>
+   798→
+   799→          {/* Chat Input */}
+   800→          <div className="p-4 border-t">
+   801→            <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex gap-2">
+   802→              <Input
+   803→                ref={inputRef}
+   804→                value={inputValue}
+   805→                onChange={(e) => setInputValue(e.target.value)}
+   806→                onKeyPress={handleKeyPress}
+   807→                placeholder="Ask me anything..."
+   808→                disabled={isLoading}
+   809→                className="flex-1"
+   810→              />
+   811→              <Button type="submit" size="icon" disabled={isLoading || !inputValue.trim()}>
+   812→                <Send className="h-4 w-4" />
+   813→              </Button>
+   814→            </form>
+   815→          </div>
+   816→        </div>
+   817→      </div>
+   818→
+   819→      {/* Chat Toggle Button (when closed) */}
+   820→      {!isChatOpen && (
+   821→        <Button
+   822→          size="lg"
+   823→          className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-40 gap-2 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
+   824→          onClick={() => setIsChatOpen(true)}
+   825→        >
+   826→          <MessageCircle className="h-6 w-6" />
+   827→          <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse" />
+   828→        </Button>
+   829→      )}
+   830→
+   831→      {/* Overlay when chat is open on mobile */}
+   832→      {isChatOpen && (
+   833→        <div 
+   834→          className="fixed inset-0 bg-black/50 z-40 sm:hidden"
+   835→          onClick={() => setIsChatOpen(false)}
+   836→        />
+   837→      )}
+   838→    </div>
+   839→  )
+   840→}
+   841→
